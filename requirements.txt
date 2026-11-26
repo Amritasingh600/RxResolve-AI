@@ -1,0 +1,42 @@
+# ==============================================================================
+# RxResolveAI - Consolidated Requirements & Dependencies
+# ==============================================================================
+# To create and set up your virtual environment, run:
+#
+#   1. Create virtual environment:
+#      python -m venv venv
+#
+#   2. Activate virtual environment (Windows PowerShell):
+#      .\venv\Scripts\activate
+#
+#      (If PowerShell blocks activation scripts, run:
+#       Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process)
+#
+#   3. Upgrade pip and install all requirements:
+#      python -m pip install --upgrade pip
+#      pip install -r requirements.txt
+#
+# ==============================================================================
+
+# Core Web Framework & Server
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29
+pydantic>=2.6,<3.0
+python-multipart>=0.0.9
+httpx>=0.27
+
+# Database & ORM
+sqlalchemy>=2.0.31,<3.0
+
+# Document Processing (PDF & DOCX extraction)
+pypdf>=4.0
+python-docx>=1.1
+
+# AI, Vector Search (RAG) & Machine Learning
+numpy>=1.26.0
+scikit-learn>=1.4.0
+sentence-transformers>=2.2.0
+chromadb>=0.4.0
+
+# Testing & Quality Assurance
+pytest>=8.0

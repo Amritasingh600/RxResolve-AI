@@ -1,4 +1,4 @@
-import pytest
+# pyrefly: ignore[missing-import]
 import numpy as np
 
 from classifier import (
