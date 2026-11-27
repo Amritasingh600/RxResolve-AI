@@ -107,15 +107,15 @@ class PolicyEmbeddingModel:
         self._load_model()
 
     def _load_model(self):
-    if os.getenv("RXRESOLVE_LIGHTWEIGHT", "0") == "1":
-        self._st_model = None
-        return
+        if os.getenv("RXRESOLVE_LIGHTWEIGHT", "0") == "1":
+            self._st_model = None
+            return
 
-    try:
-        from sentence_transformers import SentenceTransformer
-        self._st_model = SentenceTransformer(self.model_name)
-    except Exception:
-        self._st_model = None
+        try:
+            from sentence_transformers import SentenceTransformer
+            self._st_model = SentenceTransformer(self.model_name)
+        except Exception:
+            self._st_model = None
 
     def _token_vector(self, token: str) -> np.ndarray:
         seed = int(hashlib.md5(token.encode("utf-8")).hexdigest()[:8], 16)
@@ -181,19 +181,19 @@ class PolicyVectorStore:
         self._init_chroma()
 
     def _init_chroma(self):
-     if os.getenv("RXRESOLVE_LIGHTWEIGHT", "0") == "1":
-         self.chroma_collection = None
-         return
- 
-     try:
-         import chromadb
-         client = chromadb.Client()
-         self.chroma_collection = client.get_or_create_collection(
-             name=self.collection_name,
-             metadata={"hnsw:space": "cosine"}
-         )
-     except Exception:
-         self.chroma_collection = None
+        if os.getenv("RXRESOLVE_LIGHTWEIGHT", "0") == "1":
+            self.chroma_collection = None
+            return
+
+        try:
+            import chromadb
+            client = chromadb.Client()
+            self.chroma_collection = client.get_or_create_collection(
+                name=self.collection_name,
+                metadata={"hnsw:space": "cosine"}
+            )
+        except Exception:
+            self.chroma_collection = None
 
     def reset_and_populate(self, chunks: list[dict], embeddings: np.ndarray):
         """Populate Chroma collection and prepare for vector similarity queries."""
