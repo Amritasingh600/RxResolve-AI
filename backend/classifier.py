@@ -338,36 +338,36 @@ class MedicalRejectionMLClassifier:
         self._init_model()
 
     def _init_model(self):
-    # Skip scikit-learn on memory-constrained deployments
-    if __import__("os").getenv("RXRESOLVE_LIGHTWEIGHT", "0") == "1":
-        self.sklearn_pipeline = None
+        # Skip scikit-learn on memory-constrained deployments
+        if __import__("os").getenv("RXRESOLVE_LIGHTWEIGHT", "0") == "1":
+            self.sklearn_pipeline = None
+            self._build_fallback_model()
+            return
+
+        try:
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            from sklearn.naive_bayes import MultinomialNB
+            from sklearn.pipeline import Pipeline
+
+            X = [text for text, _ in self.training_data]
+            y = [cat for _, cat in self.training_data]
+
+            pipeline = Pipeline([
+                ("tfidf", TfidfVectorizer(
+                    ngram_range=(1, 2),
+                    sublinear_tf=True,
+                    lowercase=True
+                )),
+                ("clf", MultinomialNB(alpha=0.1)),
+            ])
+
+            pipeline.fit(X, y)
+            self.sklearn_pipeline = pipeline
+
+        except Exception:
+            self.sklearn_pipeline = None
+
         self._build_fallback_model()
-        return
-
-    try:
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.naive_bayes import MultinomialNB
-        from sklearn.pipeline import Pipeline
-
-        X = [text for text, _ in self.training_data]
-        y = [cat for _, cat in self.training_data]
-
-        pipeline = Pipeline([
-            ("tfidf", TfidfVectorizer(
-                ngram_range=(1, 2),
-                sublinear_tf=True,
-                lowercase=True
-            )),
-            ("clf", MultinomialNB(alpha=0.1)),
-        ])
-
-        pipeline.fit(X, y)
-        self.sklearn_pipeline = pipeline
-
-    except Exception:
-        self.sklearn_pipeline = None
-
-    self._build_fallback_model()
     
     def _build_fallback_model(self):
         self.vocab = set()
