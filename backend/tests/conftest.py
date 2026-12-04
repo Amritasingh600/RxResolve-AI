@@ -11,6 +11,7 @@ import tempfile
 TEST_DIR = tempfile.mkdtemp(prefix="rxresolve_test_")
 os.environ["RXR_DATABASE_PATH"] = os.path.join(TEST_DIR, "test.db")
 os.environ["RXR_USE_OLLAMA"] = "0"
+os.environ["RXR_CHAT_ENABLED"] = "0"
 os.environ["RXR_SEED_DEMO_DATA"] = "1"
 
 import pytest  # noqa: E402

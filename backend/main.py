@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 
 import config
 from database import SessionLocal, init_db
-from routers import auth_routes, cases, dashboard, documents, policies
+from routers import auth_routes, cases, chat, dashboard, documents, policies
 from seed import seed_demo_data
 
 logger = logging.getLogger("rxresolveai")
@@ -73,6 +73,7 @@ app.include_router(dashboard.router)
 app.include_router(cases.router)
 app.include_router(documents.router)
 app.include_router(policies.router)
+app.include_router(chat.router)
 
 
 @app.get("/", tags=["system"])

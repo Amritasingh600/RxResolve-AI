@@ -27,6 +27,17 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
 OLLAMA_TIMEOUT_SECONDS = float(os.getenv("OLLAMA_TIMEOUT", "90"))
 
+# --- Chatbot Assistant (Hosted LLM API) --------------------------------------
+# Set RXR_CHAT_ENABLED=0 to disable external LLM calls and use deterministic fallback.
+CHAT_ENABLED = os.getenv("RXR_CHAT_ENABLED", "1").strip().lower() in {"1", "true", "yes"}
+LLM_API_KEY = os.getenv("RXR_LLM_API_KEY", "").strip()
+LLM_MODEL = os.getenv("RXR_LLM_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+LLM_BASE_URL = os.getenv("RXR_LLM_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
+try:
+    LLM_TIMEOUT_SECONDS = float(os.getenv("RXR_LLM_TIMEOUT", "20"))
+except ValueError:
+    LLM_TIMEOUT_SECONDS = 20.0
+
 # --- Uploads -----------------------------------------------------------------
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_UPLOAD_EXTENSIONS = {".pdf", ".txt", ".docx"}

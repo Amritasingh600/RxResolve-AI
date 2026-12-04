@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { api } from "../services/api.js";
+import ChatWidget from "./ChatWidget.jsx";
 import Disclaimer from "./Disclaimer.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 
@@ -82,6 +83,7 @@ export default function Layout({ user, onLogout, children }) {
         <Disclaimer />
         {children}
       </main>
+      <ChatWidget />
     </div>
   );
 }
