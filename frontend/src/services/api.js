@@ -3,6 +3,7 @@
 
 const TOKEN_KEY = "rxresolve_token";
 const USER_KEY = "rxresolve_user";
+const API_BASE_URL = "https://rxresolve-ai-backend.onrender.com";
 
 export function getToken() {
   try {
@@ -49,18 +50,20 @@ function errorMessage(body, status) {
 async function request(path, { method = "GET", body, formData } = {}) {
   const headers = {};
   const token = getToken();
+
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
   let response;
+
   try {
-    response = await fetch(path, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
       body: formData ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
   } catch {
-    throw new Error("Cannot reach the RxResolveAI server. Is the backend running on port 8000?");
+    throw new Error("Cannot reach the RxResolveAI server. Please try again.");
   }
 
   if (response.status === 401 && path !== "/api/login") {
@@ -68,10 +71,15 @@ async function request(path, { method = "GET", body, formData } = {}) {
     window.location.href = "/login";
     throw new Error("Your session has expired. Please log in again.");
   }
+
   if (response.status === 204) return null;
 
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(errorMessage(data, response.status));
+
+  if (!response.ok) {
+    throw new Error(errorMessage(data, response.status));
+  }
+
   return data;
 }
 
@@ -125,6 +133,9 @@ export const api = {
   getPolicy: (filename) => request(`/api/policies/${encodeURIComponent(filename)}`),
   searchPolicies: (q) => request(`/api/policies/search?q=${encodeURIComponent(q)}`),
   uploadPolicy: (file) => request("/api/policies/upload", { method: "POST", formData: uploadForm(file) }),
+
+  sendChat: (message, caseId = null, history = []) =>
+    request("/api/chat", { method: "POST", body: { message, case_id: caseId, history } }),
 };
 
 export const CASE_STATUSES = ["New", "Under Review", "PA Required", "Waiting for Information", "Submitted", "Resolved"];

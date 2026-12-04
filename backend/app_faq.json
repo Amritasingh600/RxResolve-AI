@@ -1,0 +1,44 @@
+[
+  {
+    "id": "overview",
+    "title": "Using RxResolveAI",
+    "keywords": ["use", "app", "overview", "start", "help", "workflow", "sidebar", "navigation", "demo"],
+    "answer": "RxResolveAI is an administrative decision-support demo for pharmacy and clinic staff. Use the left sidebar to navigate between Dashboard (summary metrics), Cases (search/filter), Create Case (enter or extract a rejection), Prior Authorization (PA checklist and draft letter), and Policy Documents (browse and search fictional sample policies). All outputs require review by authorized staff before acting."
+  },
+  {
+    "id": "create_case",
+    "title": "Creating a Case",
+    "keywords": ["create", "new case", "case", "fill demo", "add case", "patient", "claim", "rejection"],
+    "answer": "Open 'Create Case' in the sidebar. Enter the required fields (Patient ID, Claim ID, Medication, Insurance, and Rejection Message) plus optional details like Rejection Code, Quantity, Date of Service, Prescriber, and Notes. You can also click 'Fill demo example' or upload a rejection notice first and click 'Use extracted fields' to pre-fill the form."
+  },
+  {
+    "id": "upload_documents",
+    "title": "Uploading Documents",
+    "keywords": ["upload", "document", "pdf", "docx", "txt", "extract", "attach", "file"],
+    "answer": "You can upload .pdf, .docx, or .txt files (up to 5 MB) on the Create Case page or inside the Documents section of any Case Details page. RxResolveAI extracts text and common 'Label: value' fields (such as Patient ID, Medication, Insurance, Rejection Code, and Rejection Message). Scanned image-only PDFs are not supported because OCR is not included."
+  },
+  {
+    "id": "analyze_case",
+    "title": "Analyzing a Claim Rejection",
+    "keywords": ["analyze", "analysis", "classify", "confidence", "explanation", "next steps", "missing"],
+    "answer": "On a Case Details page, click 'Analyze Rejection' (or 'Re-analyze rejection' after editing). The backend classifies the rejection into one of 8 categories, searches the sample policy knowledge base, and generates a plain-language explanation, suggested next steps, and a list of missing administrative information for staff review."
+  },
+  {
+    "id": "policy_search",
+    "title": "Searching & Adding Sample Policies",
+    "keywords": ["policy", "policies", "search", "formulary", "sample", "knowledge base", "upload policy"],
+    "answer": "Go to 'Policy Documents' in the sidebar to browse the fictional sample policies, read a full document, or search across policy excerpts using semantic vector search. You can also upload additional .txt, .pdf, or .docx sample policy files there, which are saved as .txt files in sample_policies/."
+  },
+  {
+    "id": "pa_workflow",
+    "title": "Prior Authorization (PA) Workflow",
+    "keywords": ["pa", "prior authorization", "checklist", "draft", "letter", "copy", "download", "submit", "status"],
+    "answer": "Open 'Prior Authorization' in the sidebar (or click 'Open PA Assistant' on a Case Details page). Click 'Generate checklist & draft' to build the automatic and manual checklist plus an AI-generated draft labelled for human review. Edit the draft as needed, click 'Save edits', or use 'Copy' / 'Download .txt' to transfer it to the payer's official process. Update the case status (e.g., to 'Submitted' or 'Resolved') manually — RxResolveAI never submits anything to insurers."
+  },
+  {
+    "id": "themes",
+    "title": "Light and Dark Themes",
+    "keywords": ["theme", "dark", "light", "mode", "toggle", "appearance", "color"],
+    "answer": "Use the Light/Dark theme toggle button at the bottom of the left sidebar (above the user box) or in the top bar of the Login and Overview pages. Your theme preference is saved automatically in browser localStorage."
+  }
+]

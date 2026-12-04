@@ -124,10 +124,12 @@ RxResolve-AI/
 │   ├── classifier.py         # rule-based rejection classifier + plain-language guidance
 │   ├── policy_search.py      # TF-IDF policy search
 │   ├── ai_service.py         # analysis pipeline + optional Ollama
+│   ├── chat_service.py       # in-app chatbot adapter, intent routing, grounding & safety
+│   ├── app_faq.json          # static FAQ knowledge base for app help
 │   ├── pa_assistant.py       # PA checklist + draft generation
 │   ├── document_processor.py # upload validation, text + field extraction
 │   ├── seed.py               # demo users + sample cases
-│   ├── routers/              # API endpoints (auth, cases, documents, policies, dashboard)
+│   ├── routers/              # API endpoints (auth, cases, chat, documents, policies, dashboard)
 │   ├── tests/                # pytest tests
 │   ├── pytest.ini
 │   └── requirements.txt
@@ -245,6 +247,38 @@ and template text. The sidebar then shows **"Rule-based mode"**. Every feature w
 To force rule-based mode even when Ollama is installed, set `RXR_USE_OLLAMA=0` before starting the backend
 (`set RXR_USE_OLLAMA=0` on Windows, `export RXR_USE_OLLAMA=0` on macOS / Linux).
 
+## 12b. In-App Chatbot Assistant & Deployment (Render + Vercel)
+
+RxResolveAI includes a floating administrative chatbot assistant (`POST /api/chat`) for logged-in users that supports:
+- **Policy Q&A** grounded in excerpts retrieved by `policy_search`,
+- **Case guidance** using stored rejection category, confidence, missing info, and next steps,
+- **PA drafting help** (copyable suggestions only — never auto-saves or overwrites drafts), and
+- **App help / FAQ** backed by the static `backend/app_faq.json` file.
+
+> **Synthetic data warning:** When `RXR_CHAT_ENABLED=1` and `RXR_LLM_API_KEY` is configured, the chatbot sends user prompts and non-identifying case/policy context to an external hosted LLM provider. Never enter real patient names, protected health information (PHI), or real claim data — continue using synthetic demo data only.
+
+### Environment variables
+
+See [`.env.example`](.env.example) for the full list of backend variables:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `RXR_CHAT_ENABLED` | `1` | Set to `0` to disable hosted LLM calls and force deterministic fallback mode |
+| `RXR_LLM_API_KEY` | *(empty)* | Secret API key for your hosted OpenAI-compatible LLM provider (never commit to Git) |
+| `RXR_LLM_MODEL` | `gpt-4o-mini` | Model ID for the provider |
+| `RXR_LLM_TIMEOUT` | `20` | Request timeout in seconds for the hosted LLM API |
+| `RXR_LLM_BASE_URL` | `https://api.openai.com/v1` | Optional base URL if using another OpenAI-compatible provider (e.g., Groq or Gemini OpenAI endpoint) |
+
+If `RXR_CHAT_ENABLED=0`, `RXR_LLM_API_KEY` is empty, or the external API fails/times out, the chatbot gracefully falls back to deterministic responses (top retrieved policy excerpts, matching FAQ entries, or an unavailable notice) and the rest of the app continues working normally.
+
+### Setting the LLM API key on Render
+
+1. Create or obtain an API key from your chosen hosted LLM provider (e.g., OpenAI, Groq, or Google AI Studio).
+2. Open your backend service in the **Render Dashboard** → **Environment** → **Environment Variables**.
+3. Add `RXR_LLM_API_KEY` with your secret key (and optionally `RXR_LLM_MODEL`, `RXR_LLM_TIMEOUT`, `RXR_LLM_BASE_URL`, `RXR_CHAT_ENABLED=1`).
+4. Save changes so Render redeploys with the new environment variables.
+5. Backend CORS / origin settings in `backend/main.py` remain unchanged (`http://localhost:5173` and `http://127.0.0.1:5173`); keep your existing Render/Vercel proxy or origin setup as-is.
+
 ## 13. Sample login credentials
 
 | Username | Password | Role |
@@ -317,6 +351,7 @@ All endpoints except `/api/login` and `/api/health` require the header `Authoriz
 | GET | `/api/policies/search?q=` | Search the policy knowledge base |
 | GET | `/api/policies/{filename}` | Read one policy document |
 | POST | `/api/policies/upload` | Add a sample policy (saved as .txt in `sample_policies/`) |
+| POST | `/api/chat` | Administrative chatbot assistant (`{message, case_id, history}` → `{reply, sources, mode}`) |
 | GET | `/api/health` | Health check |
 
 ## Running the tests

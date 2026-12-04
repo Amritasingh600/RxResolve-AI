@@ -207,3 +207,24 @@ class AIStatus(BaseModel):
     model: str
     mode: str
     detail: str
+
+
+# ----------------------------------------------------------- chatbot --------
+ChatMode = Literal["policy", "case", "pa", "help", "fallback"]
+
+
+class ChatHistoryItem(StrictInput):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ChatRequest(StrictInput):
+    message: str = Field(min_length=1, max_length=1000)
+    case_id: Optional[int] = Field(default=None, ge=1)
+    history: list[ChatHistoryItem] = Field(default_factory=list)
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    sources: list[str] = Field(default_factory=list)
+    mode: ChatMode
