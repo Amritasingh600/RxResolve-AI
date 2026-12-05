@@ -3,7 +3,7 @@
 
 const TOKEN_KEY = "rxresolve_token";
 const USER_KEY = "rxresolve_user";
-const API_BASE_URL = "https://rxresolve-ai-backend.onrender.com";
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "https://rxresolve-ai-backend.onrender.com").replace(/\/$/, "");
 
 export function getToken() {
   try {
